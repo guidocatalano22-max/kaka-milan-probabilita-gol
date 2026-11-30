@@ -6,7 +6,7 @@ Progetto Python per il corso Data Mining and Text Analytics del programma magist
 
 Stimare la probabilità che Kaká segni almeno un gol in una presenza ufficiale con il Milan. Confronto un perceptron e una piccola rete neurale MLP implementati con NumPy.
 
-Ogni riga rappresenta una presenza, anche da subentrato. La risposta da prevedere è `segna`: 1 se il giocatore realizza almeno un gol, 0 altrimenti. Considero l'intera partita, inclusi eventuali supplementari; i tiri della serie finale di rigori sono esclusi. Le gare senza una presenza del giocatore sono escluse. Una doppietta vale una sola risposta positiva.
+Ogni riga rappresenta una presenza, anche da subentrato. La risposta da prevedere è `segna`: 1 se il giocatore realizza almeno un gol, altrimenti 0. Considero l'intera partita, inclusi eventuali supplementari, mentre i tiri della serie finale di rigori sono esclusi. anche le gare senza una presenza del giocatore sono escluse. Una doppietta vale una sola risposta positiva.
 
 Il codice è stato sviluppato con il supporto di strumenti di intelligenza artificiale e verificato attraverso esecuzioni e controlli dei risultati.
 
