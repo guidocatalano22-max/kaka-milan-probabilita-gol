@@ -1,0 +1,4 @@
+﻿modello,accuratezza_percentuale,gol_riconosciuti,falsi_allarmi
+Sempre non segna,72.58064516129032,0,0
+Perceptron,61.29032258064516,8,15
+MLP,72.58064516129032,0,0
