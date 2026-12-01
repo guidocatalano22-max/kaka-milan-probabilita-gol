@@ -182,4 +182,34 @@ file_confronto = cartella_progetto / "data" / "confronto_modelli.csv"
 confronto.to_csv(file_confronto, index=False, encoding="utf-8-sig")
 
 print("\nConfronto salvato in:", file_confronto)
+
+# Stessi dati di test per entrambi: righe reali, colonne previste.
+figura, assi = plt.subplots(1, 2, figsize=(10, 4.5))
+
+for asse, nome, matrice, accuratezza in zip(
+    assi,
+    ["Perceptron", "MLP (soglia 50%)"],
+    [matrice_perceptron, matrice_mlp],
+    [accuratezza_perceptron, accuratezza_mlp]
+):
+    asse.imshow(matrice, cmap="Reds", vmin=0, vmax=len(y_test))
+    asse.set_xticks([0, 1], labels=["Non segna", "Segna"])
+    asse.set_yticks([0, 1], labels=["Non segna", "Segna"])
+    asse.set_xlabel("Previsione del modello")
+    asse.set_ylabel("Risultato reale")
+    asse.set_title(f"{nome}\nAccuratezza: {accuratezza:.1f}%")
+
+    for riga in range(2):
+        for colonna in range(2):
+            valore = matrice[riga, colonna]
+            colore = "white" if valore > len(y_test) / 2 else "black"
+            asse.text(colonna, riga, str(valore), ha="center", va="center",
+                      color=colore, fontsize=18)
+
+figura.suptitle("Confronto sulle stesse 62 presenze di test")
+figura.tight_layout()
+file_grafico_confronto = cartella_progetto / "data" / "confronto_perceptron_mlp.png"
+figura.savefig(file_grafico_confronto, dpi=180)
+print("\nGrafico di confronto salvato in:", file_grafico_confronto)
+
 plt.show()

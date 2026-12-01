@@ -6,7 +6,7 @@ Progetto Python per il corso Data Mining and Text Analytics del programma magist
 
 Stimare la probabilità che Kaká segni almeno un gol in una presenza ufficiale con il Milan. Confronto un perceptron e una piccola rete neurale MLP implementati con NumPy.
 
-Ogni riga rappresenta una presenza, anche da subentrato. La risposta da prevedere è `segna`: 1 se il giocatore realizza almeno un gol, altrimenti 0. Considero l'intera partita, inclusi eventuali supplementari, mentre i tiri della serie finale di rigori sono esclusi. anche le gare senza una presenza del giocatore sono escluse. Una doppietta vale una sola risposta positiva.
+Ogni riga rappresenta una presenza, anche da subentrato. La risposta da prevedere è `segna`: 1 se il giocatore realizza almeno un gol, altrimenti 0. Considero l'intera partita, inclusi eventuali supplementari, mentre i tiri della serie finale di rigori sono esclusi. Anche le gare senza una presenza del giocatore sono escluse. Una doppietta vale una sola risposta positiva.
 
 Il codice è stato sviluppato con il supporto di strumenti di intelligenza artificiale e verificato attraverso esecuzioni e controlli dei risultati.
 
@@ -43,26 +43,34 @@ Gli storici ripartono da zero a ogni stagione. `shift(1)` esclude i gol della pa
 | `mlp_classifier.py` | Implementa la MLP con sei ingressi, quattro neuroni nascosti e una uscita |
 | `train_mlp.py` | Addestra, valuta, confronta e salva il modello |
 | `predict.py` | Mostra una previsione storica per una data nel test |
-| `requirements.txt` | Elenca le versioni delle librerie usate |
+| `environment.yml` | Definisce l'ambiente Conda con Python e le librerie del progetto |
+| `requirements.txt` | Elenca le stesse versioni delle librerie come riferimento; non serve per creare l'ambiente Conda |
+| `.vscode/settings.json` | Indica a VS Code l'ambiente Conda locale del progetto |
 | `data/` | Contiene dati, grafici e confronto dei risultati |
 | `docs/Resoconto_Kaka_Milan.pdf` | Spiega i passaggi essenziali e il codice per un'esposizione di circa 14 minuti |
 
 ## Come eseguire il progetto
 
-Ambiente verificato: Python 3.13.9 su macOS, con le versioni indicate in `requirements.txt`. I comandi seguenti vanno eseguiti nel terminale, dalla cartella principale del progetto.
+Il progetto usa un ambiente virtuale Conda dedicato, con Python 3.13.9 e le dipendenze definite in `environment.yml`. Occorre aver installato Anaconda o Miniconda. I comandi seguenti vanno eseguiti nel terminale, dalla cartella principale del progetto.
 
-È possibile creare un ambiente dedicato su macOS o Linux:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-Installare le librerie:
+Creare l'ambiente nella sottocartella `.conda` e attivarlo:
 
 ```bash
-python -m pip install -r requirements.txt
+conda env create --prefix ./.conda --file environment.yml
+conda activate ./.conda
 ```
+
+Conda installa Python e tutte le librerie richieste. La cartella `.conda` viene creata sul computer e non va caricata su GitHub: il file da condividere è `environment.yml`. I comandi seguono la [documentazione ufficiale Conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html).
+
+Verificare l'interprete:
+
+```bash
+python -c "import sys; print(sys.executable)"
+```
+
+Il percorso deve puntare alla cartella `.conda` di questo progetto. In VS Code aprire direttamente la cartella di progetto; poi usare `Python: Select Interpreter` e scegliere `.conda/bin/python` su macOS/Linux oppure `.conda\python.exe` su Windows. Se VS Code aveva già memorizzato un altro interprete, la selezione manuale è necessaria. Aprire quindi un nuovo terminale e attivare l'ambiente con il comando precedente.
+
+Se si proviene da un ambiente `venv` attivo, chiuderlo prima con `deactivate`. Non occorre riscrivere il codice dei modelli né copiare la vecchia cartella dell'ambiente: Conda ricrea le dipendenze dal file YAML.
 
 Usando la pagina HTML già inclusa, eseguire in ordine:
 
@@ -79,6 +87,10 @@ Gli script con i grafici possono attendere la chiusura delle finestre prima di r
 
 Per aggiornare anche la pagina originale, eseguire facoltativamente `python download_data.py` prima di `python build_dataset.py`; questo passaggio richiede una connessione Internet.
 
+### Verifica dell'aggiornamento
+
+L'ambiente definito in `environment.yml` è stato creato e la pipeline completa è stata eseguita su Linux tramite micromamba, un gestore compatibile con gli ambienti Conda. Sono stati confermati il dataset, i risultati di entrambi i modelli e le due previsioni storiche. È stata verificata anche la disponibilità di una soluzione delle dipendenze per macOS Apple Silicon da macOS 12.1 in poi, senza eseguirla su quel sistema. Sul proprio Mac occorre creare l'ambiente e selezionarlo in VS Code.
+
 ## Metodo
 
 Le prime 245 presenze in ordine cronologico costituiscono l'allenamento; le ultime 62 costituiscono il test. L'allenamento termina il 29 ottobre 2008 e il test inizia il 2 novembre 2008.
@@ -87,7 +99,19 @@ La standardizzazione viene calcolata soltanto sull'allenamento e poi applicata a
 
 La verifica è sequenziale: per una partita di test sono disponibili i risultati delle partite precedenti, già disputate, anche se appartengono allo stesso test. Modello e scaler restano fissi. Non è una previsione simultanea di tutte le partite future.
 
-## Risultati sul test
+## Confronto tra perceptron e MLP
+
+Entrambi i modelli ricevono gli stessi sei ingressi standardizzati, sono addestrati sulle stesse 245 presenze e valutati sulle stesse 62 presenze successive. Cambia il metodo con cui producono la previsione.
+
+| Aspetto | Perceptron | MLP |
+| --- | --- | --- |
+| Struttura | Sei pesi e un bias, senza strato nascosto | Sei ingressi, quattro neuroni nascosti, una uscita |
+| Parametri appresi | 7 | 33 |
+| Risposta | Classe 0 o 1 | Probabilità di gol; classe 1 se la probabilità è almeno 50% |
+| Apprendimento | Correzione dei pesi quando la classe è sbagliata | Backpropagation con cross-entropy binaria |
+| Epoche e tasso | 100; 0,01 | 1.000; 0,05 |
+
+### Risultati sul test
 
 Nel test ci sono 17 presenze con gol e 45 senza gol.
 
@@ -97,7 +121,13 @@ Nel test ci sono 17 presenze con gol e 45 senza gol.
 | Perceptron | 61,3% | 8 | 15 |
 | MLP con soglia del 50% | 72,6% | 0 | 0 |
 
+![Confronto tra perceptron e MLP](data/confronto_perceptron_mlp.png)
+
+Nel grafico, le righe indicano il risultato reale e le colonne la previsione. Il perceptron riconosce 8 presenze con gol su 17, ma produce 15 falsi allarmi. La MLP non produce falsi allarmi, ma non riconosce nessuna delle 17 presenze con gol. Per questo l'accuratezza va letta insieme agli errori commessi.
+
 La MLP produce probabilità diverse, tutte inferiori al 50% nel test. Con questa soglia classifica quindi tutte le presenze come non segna. L'accuratezza del 72,6% non dimostra un miglioramento rispetto al riferimento.
+
+Il perceptron implementato restituisce soltanto classi: non gli attribuisco probabilità né un Brier score. Per le probabilità confronto invece la MLP con un riferimento costante.
 
 Per valutare direttamente le probabilità confronto la MLP con la frequenza di presenze con gol nell'allenamento: 64 su 245, cioè il 26,1%. Il Brier score è la media degli errori quadratici tra probabilità e risposta reale; valori più bassi indicano un risultato migliore.
 
